@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Cleaning Pipeline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .operation-card {
+            transition: all 0.3s ease;
+        }
+        .operation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .file-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .file-upload-area:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .file-upload-area.dragover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        .progress-bar {
+            height: 20px;
+            border-radius: 10px;
+        }
+        .status-badge {
+            font-size: 0.8rem;
+        }
+        .dataset-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        .operation-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-database me-2"></i>
+                Data Cleaning Pipeline
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-circle text-success me-1"></i>
+                    <span id="connection-status">Connecting...</span>
+                </span>
+                <a class="nav-link" href="http://localhost:8000/docs" target="_blank" title="API Documentation">
+                    <i class="fas fa-book me-1"></i>
+                    API Docs
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- File Upload Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-upload me-2"></i>Upload Dataset</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <h5>Drag & Drop your CSV file here</h5>
+                            <p class="text-muted">or click to browse</p>
+                            <input type="file" id="fileInput" accept=".csv" style="display: none;">
+                            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-folder-open me-2"></i>Browse Files
+                            </button>
+                        </div>
+                        <div id="uploadProgress" class="mt-3" style="display: none;">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <small class="text-muted mt-1">Uploading...</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Information -->
+        <div id="datasetInfo" class="row mt-4" style="display: none;">
+            <div class="col-12">
+                <div class="dataset-info">
+                    <h5><i class="fas fa-info-circle me-2"></i>Dataset Information</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 id="rowCount">-</h4>
+                                <small>Rows</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 id="colCount">-</h4>
+                                <small>Columns</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 id="missingCount">-</h4>
+                                <small>Missing Values</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 id="duplicateCount">-</h4>
+                                <small>Duplicates</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h6>Sample Data:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-light">
+                                <thead id="sampleTableHead"></thead>
+                                <tbody id="sampleTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipeline Operations -->
+        <div id="pipelineOperations" class="row mt-4" style="display: none;">
+            <div class="col-12">
+                <div class="operation-section">
+                    <h5><i class="fas fa-cogs me-2"></i>Pipeline Operations</h5>
+                    <p class="text-muted">Select which operations to run on your dataset:</p>
+                    
+                    <!-- Missing Values -->
+                    <div class="card operation-card mb-3">
+                        <div class="card-body">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="missingValuesToggle">
+                                <label class="form-check-label fw-bold" for="missingValuesToggle">
+                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Handle Missing Values
+                                </label>
+                            </div>
+                            <div id="missingValuesConfig" class="mt-3" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Strategy:</label>
+                                        <select class="form-select" id="missingValuesStrategy">
+                                            <option value="drop_rows">Drop Rows</option>
+                                            <option value="drop_rows_threshold">Drop Rows (Threshold)</option>
+                                            <option value="drop_columns">Drop Columns</option>
+                                            <option value="drop_columns_threshold">Drop Columns (Threshold)</option>
+                                            <option value="fill_mean">Fill with Mean</option>
+                                            <option value="fill_median">Fill with Median</option>
+                                            <option value="fill_mode">Fill with Mode</option>
+                                            <option value="forward_fill">Forward Fill</option>
+                                            <option value="backward_fill">Backward Fill</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Threshold (0.0 - 1.0):</label>
+                                        <input type="number" class="form-control" id="missingValuesThreshold" 
+                                               min="0" max="1" step="0.1" value="0.5">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Duplicates -->
+                    <div class="card operation-card mb-3">
+                        <div class="card-body">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="duplicatesToggle">
+                                <label class="form-check-label fw-bold" for="duplicatesToggle">
+                                    <i class="fas fa-copy text-info me-2"></i>Remove Duplicates
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Encoding -->
+                    <div class="card operation-card mb-3">
+                        <div class="card-body">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="encodingToggle">
+                                <label class="form-check-label fw-bold" for="encodingToggle">
+                                    <i class="fas fa-code text-success me-2"></i>Categorical Encoding
+                                </label>
+                            </div>
+                            <div id="encodingConfig" class="mt-3" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Method:</label>
+                                        <select class="form-select" id="encodingMethod">
+                                            <option value="label">Label Encoding</option>
+                                            <option value="onehot">One-Hot Encoding</option>
+                                            <option value="target">Target Encoding</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check mt-4">
+                                            <input class="form-check-input" type="checkbox" id="dropFirst">
+                                            <label class="form-check-label" for="dropFirst">
+                                                Drop First Column (for One-Hot)
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Typo Fix -->
+                    <div class="card operation-card mb-3">
+                        <div class="card-body">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="typoFixToggle">
+                                <label class="form-check-label fw-bold" for="typoFixToggle">
+                                    <i class="fas fa-spell-check text-danger me-2"></i>Fix Typos
+                                </label>
+                            </div>
+                            <div id="typoFixConfig" class="mt-3" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Method:</label>
+                                        <select class="form-select" id="typoFixMethod">
+                                            <option value="common_typos">Common Typos</option>
+                                            <option value="fuzzy_match">Fuzzy Matching</option>
+                                            <option value="spell_check">Spell Check</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Similarity Threshold:</label>
+                                        <input type="number" class="form-control" id="similarityThreshold" 
+                                               min="0" max="100" value="80">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Normalization -->
+                    <div class="card operation-card mb-3">
+                        <div class="card-body">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="normalizationToggle">
+                                <label class="form-check-label fw-bold" for="normalizationToggle">
+                                    <i class="fas fa-chart-line text-primary me-2"></i>Normalize Data
+                                </label>
+                            </div>
+                            <div id="normalizationConfig" class="mt-3" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Method:</label>
+                                        <select class="form-select" id="normalizationMethod">
+                                            <option value="standard">Standard Scaler</option>
+                                            <option value="minmax">Min-Max Scaler</option>
+                                            <option value="robust">Robust Scaler</option>
+                                            <option value="normalize">Normalize</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check mt-4">
+                                            <input class="form-check-input" type="checkbox" id="withMean" checked>
+                                            <label class="form-check-label" for="withMean">
+                                                Center to Mean
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Run Pipeline Button -->
+                    <div class="text-center mt-4">
+                        <button class="btn btn-success btn-lg" id="runPipelineBtn" onclick="runPipeline()">
+                            <i class="fas fa-play me-2"></i>Run Pipeline
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipeline Progress -->
+        <div id="pipelineProgress" class="row mt-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tasks me-2"></i>Pipeline Progress</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress mb-3">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 id="pipelineProgressBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div id="pipelineStatus" class="text-center">
+                            <p class="text-muted">Preparing pipeline...</p>
+                        </div>
+                        <div id="operationLogs" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="row mt-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-check-circle text-success me-2"></i>Pipeline Completed!</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Results Summary:</h6>
+                                <ul class="list-group list-group-flush" id="resultsSummary"></ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Download Cleaned Data:</h6>
+                                <div class="d-grid">
+                                    <button class="btn btn-primary" id="downloadBtn">
+                                        <i class="fas fa-download me-2"></i>Download Cleaned CSV
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="notificationToast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto" id="toastTitle">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

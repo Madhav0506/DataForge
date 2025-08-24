@@ -1,0 +1,105 @@
+2025-08-24 17:53:45,484 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 17:53:45,554 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 17:53:45,561 - INFO - Found 39 total missing values
+2025-08-24 17:53:45,569 - INFO - After cleaning: 91 rows, 6 columns
+2025-08-24 17:53:45,569 - INFO - Missing values: 39 -> 0
+2025-08-24 17:53:45,599 - INFO - Before cleaning, dataset has 91 rows
+2025-08-24 17:53:45,601 - INFO - Found 3 duplicate rows
+2025-08-24 17:53:45,602 - INFO - After cleaning, dataset has 88 rows
+2025-08-24 17:53:45,608 - INFO - Before encoding, dataset has 88 rows and 6 columns
+2025-08-24 17:53:45,611 - INFO - Encoding 5 categorical columns
+2025-08-24 17:53:45,626 - INFO - After encoding, dataset has 88 rows and 6 columns
+2025-08-24 17:53:45,629 - INFO - Before typo fixing, dataset has 88 rows and 6 columns
+2025-08-24 17:53:45,632 - INFO - Before normalization, dataset has 88 rows and 6 columns
+2025-08-24 17:53:45,632 - INFO - Normalizing 6 numerical columns
+2025-08-24 17:53:45,660 - INFO - After normalization, dataset has 88 rows and 6 columns
+2025-08-24 17:53:45,666 - INFO - Pipeline completed successfully. Final shape: (88, 6)
+2025-08-24 17:55:56,594 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 17:55:56,597 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 17:55:56,598 - INFO - Found 39 total missing values
+2025-08-24 17:55:56,600 - INFO - After cleaning: 91 rows, 6 columns
+2025-08-24 17:55:56,600 - INFO - Missing values: 39 -> 0
+2025-08-24 17:55:56,603 - INFO - Before cleaning, dataset has 91 rows
+2025-08-24 17:55:56,604 - INFO - Found 3 duplicate rows
+2025-08-24 17:55:56,605 - INFO - After cleaning, dataset has 88 rows
+2025-08-24 17:55:56,613 - INFO - Before encoding, dataset has 88 rows and 6 columns
+2025-08-24 17:55:56,613 - INFO - Encoding 5 categorical columns
+2025-08-24 17:55:56,614 - INFO - After encoding, dataset has 88 rows and 6 columns
+2025-08-24 17:55:56,616 - INFO - Before typo fixing, dataset has 88 rows and 6 columns
+2025-08-24 17:55:56,619 - INFO - Before normalization, dataset has 88 rows and 6 columns
+2025-08-24 17:55:56,619 - INFO - Normalizing 6 numerical columns
+2025-08-24 17:55:56,634 - INFO - After normalization, dataset has 88 rows and 6 columns
+2025-08-24 17:55:56,644 - INFO - Pipeline completed successfully. Final shape: (88, 6)
+2025-08-24 17:56:36,512 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 17:56:36,514 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 17:56:36,514 - INFO - Found 39 total missing values
+2025-08-24 17:56:36,515 - INFO - After cleaning: 91 rows, 6 columns
+2025-08-24 17:56:36,515 - INFO - Missing values: 39 -> 0
+2025-08-24 17:56:36,519 - INFO - Pipeline completed successfully. Final shape: (91, 6)
+2025-08-24 18:01:50,933 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:01:50,940 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 18:01:50,944 - INFO - Found 39 total missing values
+2025-08-24 18:01:50,949 - INFO - After cleaning: 91 rows, 6 columns
+2025-08-24 18:01:50,949 - INFO - Missing values: 39 -> 0
+2025-08-24 18:01:50,960 - INFO - Before cleaning, dataset has 91 rows
+2025-08-24 18:01:50,961 - INFO - Found 3 duplicate rows
+2025-08-24 18:01:50,963 - INFO - After cleaning, dataset has 88 rows
+2025-08-24 18:01:50,967 - INFO - Before encoding, dataset has 88 rows and 6 columns
+2025-08-24 18:01:50,972 - INFO - Encoding 5 categorical columns
+2025-08-24 18:01:50,985 - INFO - After encoding, dataset has 88 rows and 6 columns
+2025-08-24 18:01:50,988 - INFO - Before typo fixing, dataset has 88 rows and 6 columns
+2025-08-24 18:01:50,992 - INFO - Before normalization, dataset has 88 rows and 6 columns
+2025-08-24 18:01:50,992 - INFO - Normalizing 6 numerical columns
+2025-08-24 18:01:51,024 - INFO - After normalization, dataset has 88 rows and 6 columns
+2025-08-24 18:01:51,031 - INFO - Pipeline completed successfully. Final shape: (88, 6)
+2025-08-24 18:02:51,206 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:02:51,211 - INFO - Before cleaning, dataset has 125 rows
+2025-08-24 18:02:51,212 - INFO - Found 5 duplicate rows
+2025-08-24 18:02:51,213 - INFO - After cleaning, dataset has 120 rows
+2025-08-24 18:02:51,218 - INFO - Pipeline completed successfully. Final shape: (120, 6)
+2025-08-24 18:04:11,262 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:04:11,263 - INFO - Before encoding, dataset has 125 rows and 6 columns
+2025-08-24 18:04:11,265 - INFO - Encoding 5 categorical columns
+2025-08-24 18:04:11,273 - INFO - After encoding, dataset has 125 rows and 77 columns
+2025-08-24 18:04:11,283 - INFO - Pipeline completed successfully. Final shape: (125, 77)
+2025-08-24 18:05:24,739 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:05:24,740 - INFO - Before normalization, dataset has 125 rows and 6 columns
+2025-08-24 18:05:24,741 - INFO - Normalizing 1 numerical columns
+2025-08-24 18:05:24,750 - INFO - After normalization, dataset has 125 rows and 6 columns
+2025-08-24 18:05:24,755 - INFO - Pipeline completed successfully. Final shape: (125, 6)
+2025-08-24 18:25:07,972 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:25:07,974 - INFO - Before encoding, dataset has 125 rows and 6 columns
+2025-08-24 18:25:07,976 - INFO - Encoding 5 categorical columns
+2025-08-24 18:25:07,983 - INFO - After encoding, dataset has 125 rows and 6 columns
+2025-08-24 18:25:07,994 - INFO - Pipeline completed successfully. Final shape: (125, 6)
+2025-08-24 18:26:26,942 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:26:26,943 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 18:26:26,948 - INFO - Found 39 total missing values
+2025-08-24 18:26:26,951 - INFO - After cleaning: 91 rows, 6 columns
+2025-08-24 18:26:26,951 - INFO - Missing values: 39 -> 0
+2025-08-24 18:26:26,957 - INFO - Pipeline completed successfully. Final shape: (91, 6)
+2025-08-24 18:26:45,245 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:26:45,246 - INFO - Before cleaning, dataset has 125 rows
+2025-08-24 18:26:45,246 - INFO - Found 5 duplicate rows
+2025-08-24 18:26:45,247 - INFO - After cleaning, dataset has 120 rows
+2025-08-24 18:26:45,250 - INFO - Pipeline completed successfully. Final shape: (120, 6)
+2025-08-24 18:27:25,977 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:27:25,978 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 18:27:25,978 - INFO - Found 39 total missing values
+2025-08-24 18:27:25,980 - INFO - After cleaning: 125 rows, 6 columns
+2025-08-24 18:27:25,980 - INFO - Missing values: 39 -> 0
+2025-08-24 18:27:25,982 - INFO - Before cleaning, dataset has 125 rows
+2025-08-24 18:27:25,982 - INFO - Found 5 duplicate rows
+2025-08-24 18:27:25,983 - INFO - After cleaning, dataset has 120 rows
+2025-08-24 18:27:25,986 - INFO - Pipeline completed successfully. Final shape: (120, 6)
+2025-08-24 18:36:42,928 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 18:36:42,928 - INFO - Running typo fix operation...
+2025-08-24 18:36:42,930 - INFO - Before typo fix, dataset has 125 rows and 6 columns
+2025-08-24 18:36:42,930 - INFO - Processing 5 text columns for typos
+2025-08-24 18:36:42,931 - INFO - After typo fix, dataset has 125 rows and 6 columns
+2025-08-24 18:36:42,933 - INFO - Saved intermediate result for typo_fix to temp_typo_fix_20250824_183642.csv
+2025-08-24 18:36:42,933 - INFO - Typo fix operation completed successfully
+2025-08-24 18:36:42,934 - INFO - Final data shape: (125, 6)
+2025-08-24 18:36:42,936 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 18:36:42,936 - INFO - Cleaned up temporary file: temp_typo_fix_20250824_183642.csv
+2025-08-24 18:36:42,937 - INFO - Pipeline completed successfully. Final shape: (125, 6)
