@@ -19,13 +19,14 @@ class Normalisation:
     def __init__(self):
         self.scalers = {}
         
-    def normalize_data(self, file_path: str, columns: list = None, method: str = "standard", 
+    def normalize_data(self, file_path: str = None, df: pd.DataFrame = None, columns: list = None, method: str = "standard", 
                       feature_range: tuple = (0, 1), with_mean: bool = True, with_std: bool = True):
         """
         Normalizes numerical data using various methods.
         
         Args:
-            file_path (str): Path to the CSV file
+            file_path (str): Path to the CSV file (optional if df provided)
+            df (pd.DataFrame): DataFrame to normalize (optional if file_path provided)
             columns (list): List of numerical columns to normalize (None for all numerical)
             method (str): Normalization method - "standard", "minmax", "robust", "normalize"
             feature_range (tuple): Range for min-max scaling (min, max)
@@ -35,19 +36,27 @@ class Normalisation:
         status_updates = []
 
         try:
-            status_updates.append("Loading dataset...")
-            df = pd.read_csv(file_path)
-            status_updates.append(f"Dataset loaded with {len(df)} rows and {len(df.columns)} columns")
-            logging.info(f"Before normalization, dataset has {len(df)} rows and {len(df.columns)} columns")
+            # Handle input data - either DataFrame or file path
+            if df is not None:
+                data = df.copy()
+                status_updates.append("Using provided DataFrame")
+            elif file_path is not None:
+                status_updates.append("Loading dataset from file...")
+                data = pd.read_csv(file_path)
+            else:
+                raise ValueError("Either file_path or df must be provided")
+                
+            status_updates.append(f"Dataset loaded with {len(data)} rows and {len(data.columns)} columns")
+            logging.info(f"Before normalization, dataset has {len(data)} rows and {len(data.columns)} columns")
 
             # Identify numerical columns
             if columns is None:
-                numerical_cols = df.select_dtypes(include=['number']).columns.tolist()
+                numerical_cols = data.select_dtypes(include=['number']).columns.tolist()
             else:
                 # Filter to only include columns that exist and are numerical
                 numerical_cols = []
                 for col in columns:
-                    if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):
+                    if col in data.columns and pd.api.types.is_numeric_dtype(data[col]):
                         numerical_cols.append(col)
 
             if not numerical_cols:
@@ -58,17 +67,17 @@ class Normalisation:
                     "updates": status_updates,
                     "method_used": method,
                     "columns_normalized": [],
-                    "rows_before": len(df),
-                    "rows_after": len(df),
-                    "columns_before": len(df.columns),
-                    "columns_after": len(df.columns),
-                    "data": df
+                    "rows_before": len(data),
+                    "rows_after": len(data),
+                    "columns_before": len(data.columns),
+                    "columns_after": len(data.columns),
+                    "data": data
                 }
 
             status_updates.append(f"Found {len(numerical_cols)} numerical columns: {', '.join(numerical_cols)}")
             logging.info(f"Normalizing {len(numerical_cols)} numerical columns")
 
-            normalized_df = df.copy()
+            normalized_df = data.copy()
             
             # Handle missing values in numerical columns before normalization
             for col in numerical_cols:
@@ -129,7 +138,7 @@ class Normalisation:
             # Add statistics about the transformation
             for col in numerical_cols:
                 try:
-                    original_stats = df[col].describe()
+                    original_stats = data[col].describe()
                     normalized_stats = normalized_df[col].describe()
                     status_updates.append(f"Column {col}: mean {original_stats['mean']:.3f} -> {normalized_stats['mean']:.3f}, "
                                        f"std {original_stats['std']:.3f} -> {normalized_stats['std']:.3f}")
@@ -158,9 +167,9 @@ class Normalisation:
                 "status": "success",
                 "method_used": method,
                 "columns_normalized": numerical_cols,
-                "rows_before": len(df),
+                "rows_before": len(data),
                 "rows_after": len(normalized_df),
-                "columns_before": len(df.columns),
+                "columns_before": len(data.columns),
                 "columns_after": len(normalized_df.columns),
                 "updates": status_updates,
                 "data": normalized_df

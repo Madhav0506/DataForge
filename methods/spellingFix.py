@@ -49,13 +49,14 @@ class TypoFix:
             'finace': 'finance'
         }
     
-    def fix_typos(self, file_path: str, columns: list = None, method: str = "common_typos", 
+    def fix_typos(self, file_path: str = None, df: pd.DataFrame = None, columns: list = None, method: str = "common_typos", 
                   similarity_threshold: int = 80, custom_dict: dict = None):
         """
         Fix typos in text columns using various methods.
         
         Args:
-            file_path (str): Path to the CSV file
+            file_path (str): Path to the CSV file (optional if df provided)
+            df (pd.DataFrame): DataFrame to process (optional if file_path provided)
             columns (list): List of columns to check for typos (None for all text columns)
             method (str): Method to use - "common_typos", "fuzzy_match", "spell_check"
             similarity_threshold (int): Threshold for fuzzy matching (0-100)
@@ -64,16 +65,24 @@ class TypoFix:
         status_updates = []
 
         try:
-            status_updates.append("Loading dataset...")
-            df = pd.read_csv(file_path)
-            status_updates.append(f"Dataset loaded with {len(df)} rows and {len(df.columns)} columns")
-            logging.info(f"Before typo fix, dataset has {len(df)} rows and {len(df.columns)} columns")
+            # Handle input data - either DataFrame or file path
+            if df is not None:
+                data = df.copy()
+                status_updates.append("Using provided DataFrame")
+            elif file_path is not None:
+                status_updates.append("Loading dataset from file...")
+                data = pd.read_csv(file_path)
+            else:
+                raise ValueError("Either file_path or df must be provided")
+                
+            status_updates.append(f"Dataset loaded with {len(data)} rows and {len(data.columns)} columns")
+            logging.info(f"Before typo fix, dataset has {len(data)} rows and {len(data.columns)} columns")
 
             # Identify text columns
             if columns is None:
-                text_cols = df.select_dtypes(include=['object']).columns.tolist()
+                text_cols = data.select_dtypes(include=['object']).columns.tolist()
             else:
-                text_cols = [col for col in columns if col in df.columns and df[col].dtype == 'object']
+                text_cols = [col for col in columns if col in data.columns and data[col].dtype == 'object']
 
             if not text_cols:
                 status_updates.append("No text columns found for typo correction")
@@ -84,17 +93,17 @@ class TypoFix:
                     "method_used": method,
                     "columns_processed": [],
                     "total_corrections": 0,
-                    "rows_before": len(df),
-                    "rows_after": len(df),
-                    "columns_before": len(df.columns),
-                    "columns_after": len(df.columns),
-                    "data": df
+                    "rows_before": len(data),
+                    "rows_after": len(data),
+                    "columns_before": len(data.columns),
+                    "columns_after": len(data.columns),
+                    "data": data
                 }
 
             status_updates.append(f"Found {len(text_cols)} text columns: {', '.join(text_cols)}")
             logging.info(f"Processing {len(text_cols)} text columns for typos")
 
-            cleaned_df = df.copy()
+            cleaned_df = data.copy()
             total_corrections = 0
 
             if method == "common_typos":
@@ -252,9 +261,9 @@ class TypoFix:
                 "method_used": method,
                 "columns_processed": text_cols,
                 "total_corrections": int(total_corrections),
-                "rows_before": len(df),
+                "rows_before": len(data),
                 "rows_after": len(cleaned_df),
-                "columns_before": len(df.columns),
+                "columns_before": len(data.columns),
                 "columns_after": len(cleaned_df.columns),
                 "updates": status_updates,
                 "data": cleaned_df

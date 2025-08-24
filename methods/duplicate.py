@@ -14,33 +14,41 @@ logging.basicConfig(
 )
 
 class Duplicate:
-    def fix_duplicate(self, file_path: str, df: pd.DataFrame = None):
+    def fix_duplicate(self, file_path: str = None, df: pd.DataFrame = None):
         """Cleans duplicates and returns result + status updates."""
         status_updates = []
 
         try:
-            status_updates.append("Loading dataset...")
-            df = pd.read_csv(file_path)
-            status_updates.append(f"Dataset loaded with {len(df)} rows")
-            logging.info(f"Before cleaning, dataset has {len(df)} rows")
+            # Handle input data - either DataFrame or file path
+            if df is not None:
+                data = df.copy()
+                status_updates.append("Using provided DataFrame")
+            elif file_path is not None:
+                status_updates.append("Loading dataset from file...")
+                data = pd.read_csv(file_path)
+            else:
+                raise ValueError("Either file_path or df must be provided")
+                
+            status_updates.append(f"Dataset loaded with {len(data)} rows")
+            logging.info(f"Before cleaning, dataset has {len(data)} rows")
 
             # Count duplicates before removal
-            duplicate_mask = df.duplicated()
+            duplicate_mask = data.duplicated()
             duplicate_count = duplicate_mask.sum()
             status_updates.append(f"Found {duplicate_count} duplicate rows")
             logging.info(f"Found {duplicate_count} duplicate rows")
 
             # Remove duplicates
-            cleaned_df = df.drop_duplicates()
+            cleaned_df = data.drop_duplicates()
             status_updates.append(f"After cleaning, dataset has {len(cleaned_df)} rows")
             logging.info(f"After cleaning, dataset has {len(cleaned_df)} rows")
 
             return {
                 "status": "success",
                 "duplicate_count": int(duplicate_count),
-                "rows_before": len(df),
+                "rows_before": len(data),
                 "rows_after": len(cleaned_df),
-                "columns_before": len(df.columns),
+                "columns_before": len(data.columns),
                 "columns_after": len(cleaned_df.columns),
                 "updates": status_updates,
                 "data": cleaned_df

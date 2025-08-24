@@ -354,6 +354,71 @@ class DataCleaningPipeline:
             logging.error(f"Error in _handle_normalization: {e}")
             return {"status": "error", "message": str(e)}
     
+    def _handle_duplicates(self, df: pd.DataFrame, config: dict):
+        """Handle duplicate removal operation."""
+        try:
+            return self.duplicate_handler.fix_duplicate(df=df)
+        except Exception as e:
+            logging.error(f"Error in _handle_duplicates: {e}")
+            return {"status": "error", "message": str(e)}
+    
+    def _handle_encoding(self, df: pd.DataFrame, config: dict):
+        """Handle encoding operation."""
+        try:
+            method = config.get("method", "label")
+            columns = config.get("columns", None)
+            drop_first = config.get("drop_first", False)
+            
+            return self.encoding_handler.encode_categorical_data(
+                df=df,
+                columns=columns,
+                method=method,
+                drop_first=drop_first
+            )
+        except Exception as e:
+            logging.error(f"Error in _handle_encoding: {e}")
+            return {"status": "error", "message": str(e)}
+    
+    def _handle_typo_fix(self, df: pd.DataFrame, config: dict):
+        """Handle typo correction operation."""
+        try:
+            method = config.get("method", "common_typos")
+            columns = config.get("columns", None)
+            similarity_threshold = config.get("similarity_threshold", 80)
+            custom_dict = config.get("custom_dict", None)
+            
+            return self.typo_handler.fix_typos(
+                df=df,
+                columns=columns,
+                method=method,
+                similarity_threshold=similarity_threshold,
+                custom_dict=custom_dict
+            )
+        except Exception as e:
+            logging.error(f"Error in _handle_typo_fix: {e}")
+            return {"status": "error", "message": str(e)}
+    
+    def _handle_normalization(self, df: pd.DataFrame, config: dict):
+        """Handle normalization operation."""
+        try:
+            method = config.get("method", "standard")
+            columns = config.get("columns", None)
+            feature_range = config.get("feature_range", (0, 1))
+            with_mean = config.get("with_mean", True)
+            with_std = config.get("with_std", True)
+            
+            return self.normalization_handler.normalize_data(
+                df=df,
+                columns=columns,
+                method=method,
+                feature_range=feature_range,
+                with_mean=with_mean,
+                with_std=with_std
+            )
+        except Exception as e:
+            logging.error(f"Error in _handle_normalization: {e}")
+            return {"status": "error", "message": str(e)}
+    
     def get_dataset_info(self, file_path: str):
         """Get basic information about the dataset."""
         try:

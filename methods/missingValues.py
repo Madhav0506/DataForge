@@ -9,12 +9,13 @@ logging.basicConfig(
 )
 
 class MissingValues:
-    def fix_missing_values(self, file_path: str, strategy: str = "drop_rows", threshold: float = 0.5):
+    def fix_missing_values(self, file_path: str = None, df: pd.DataFrame = None, strategy: str = "drop_rows", threshold: float = 0.5):
         """
         Handles missing values and returns result + status updates.
         
         Args:
-            file_path (str): Path to the CSV file
+            file_path (str): Path to the CSV file (optional if df provided)
+            df (pd.DataFrame): DataFrame to process (optional if file_path provided)
             strategy (str): Strategy to handle missing values
                 - "drop_rows": Remove rows with any missing values
                 - "drop_rows_threshold": Remove rows with missing values above threshold
@@ -30,14 +31,22 @@ class MissingValues:
         status_updates = []
 
         try:
-            status_updates.append("Loading dataset...")
-            df = pd.read_csv(file_path)
-            status_updates.append(f"Dataset loaded with {len(df)} rows and {len(df.columns)} columns")
-            logging.info(f"Before cleaning, dataset has {len(df)} rows and {len(df.columns)} columns")
+            # Handle input data - either DataFrame or file path
+            if df is not None:
+                data = df.copy()
+                status_updates.append("Using provided DataFrame")
+            elif file_path is not None:
+                status_updates.append("Loading dataset from file...")
+                data = pd.read_csv(file_path)
+            else:
+                raise ValueError("Either file_path or df must be provided")
+                
+            status_updates.append(f"Dataset loaded with {len(data)} rows and {len(data.columns)} columns")
+            logging.info(f"Before cleaning, dataset has {len(data)} rows and {len(data.columns)} columns")
 
             # Calculate missing values info
-            total_missing = df.isnull().sum().sum()
-            missing_by_column = df.isnull().sum()
+            total_missing = data.isnull().sum().sum()
+            missing_by_column = data.isnull().sum()
             missing_columns = missing_by_column[missing_by_column > 0]
             
             status_updates.append(f"Found {total_missing} total missing values across {len(missing_columns)} columns")
@@ -49,16 +58,16 @@ class MissingValues:
                     "status": "success",
                     "total_missing_before": 0,
                     "total_missing_after": 0,
-                    "rows_before": len(df),
-                    "rows_after": len(df),
-                    "columns_before": len(df.columns),
-                    "columns_after": len(df.columns),
+                    "rows_before": len(data),
+                    "rows_after": len(data),
+                    "columns_before": len(data.columns),
+                    "columns_after": len(data.columns),
                     "strategy_used": strategy,
                     "updates": status_updates,
-                    "data": df
+                    "data": data
                 }
 
-            no_dup_data = df.copy()
+            no_dup_data = data.copy()
 
             # Apply selected strategy
             if strategy == "drop_rows":
@@ -156,9 +165,9 @@ class MissingValues:
                 "status": "success",
                 "total_missing_before": int(total_missing),
                 "total_missing_after": int(total_missing_after),
-                "rows_before": len(df),
+                "rows_before": len(data),
                 "rows_after": len(no_dup_data),
-                "columns_before": len(df.columns),
+                "columns_before": len(data.columns),
                 "columns_after": len(no_dup_data.columns),
                 "strategy_used": strategy,
                 "missing_by_column": missing_by_column.to_dict(),
