@@ -1,10 +1,16 @@
 import pandas as pd
 import logging
+import os
+
+# Create logs directory if it doesn't exist
+log_dir = os.path.dirname(os.path.abspath(__file__))
+log_file = os.path.join(log_dir, "duplicate_log.txt")
 
 logging.basicConfig(
-    filename="duplicate_log.txt",
+    filename=log_file,
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    filemode='a'
 )
 
 class Duplicate:
@@ -18,27 +24,32 @@ class Duplicate:
             status_updates.append(f"Dataset loaded with {len(df)} rows")
             logging.info(f"Before cleaning, dataset has {len(df)} rows")
 
-            duplicate_no = df.duplicated().sum()
-            status_updates.append(f"Found {duplicate_no} duplicate rows")
-            logging.info(f"Found {duplicate_no} duplicate rows")
+            # Count duplicates before removal
+            duplicate_mask = df.duplicated()
+            duplicate_count = duplicate_mask.sum()
+            status_updates.append(f"Found {duplicate_count} duplicate rows")
+            logging.info(f"Found {duplicate_count} duplicate rows")
 
+            # Remove duplicates
             cleaned_df = df.drop_duplicates()
             status_updates.append(f"After cleaning, dataset has {len(cleaned_df)} rows")
             logging.info(f"After cleaning, dataset has {len(cleaned_df)} rows")
 
-
-
-            return  {
+            return {
                 "status": "success",
-                "duplicate_count": duplicate_no,
+                "duplicate_count": int(duplicate_count),
                 "rows_before": len(df),
                 "rows_after": len(cleaned_df),
+                "columns_before": len(df.columns),
+                "columns_after": len(cleaned_df.columns),
                 "updates": status_updates,
                 "data": cleaned_df
             }
 
         except Exception as e:
-            logging.error(f"Error in fix_duplicate: {e}")
+            error_msg = f"Error in fix_duplicate: {e}"
+            logging.error(error_msg)
+            status_updates.append(f"Error: {error_msg}")
             return {
                 "status": "error",
                 "message": str(e),

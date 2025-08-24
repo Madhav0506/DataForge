@@ -3,11 +3,17 @@ import logging
 import re
 from difflib import SequenceMatcher
 from collections import Counter
+import os
+
+# Create logs directory if it doesn't exist
+log_dir = os.path.dirname(os.path.abspath(__file__))
+log_file = os.path.join(log_dir, "typo_fix_log.txt")
 
 logging.basicConfig(
-    filename="typo_fix_log.txt",
+    filename=log_file,
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    filemode='a'
 )
 
 class TypoFix:
@@ -33,7 +39,14 @@ class TypoFix:
             'occassion': 'occasion',
             'posession': 'possession',
             'priviledge': 'privilege',
-            'recomend': 'recommend'
+            'recomend': 'recommend',
+            # Add some common data entry typos
+            'unitd': 'united',
+            'managment': 'management',
+            'deparment': 'department',
+            'devlopment': 'development',
+            'busness': 'business',
+            'finace': 'finance'
         }
     
     def fix_typos(self, file_path: str, columns: list = None, method: str = "common_typos", 
@@ -68,6 +81,13 @@ class TypoFix:
                     "status": "success",
                     "message": "No text columns to process for typos",
                     "updates": status_updates,
+                    "method_used": method,
+                    "columns_processed": [],
+                    "total_corrections": 0,
+                    "rows_before": len(df),
+                    "rows_after": len(df),
+                    "columns_before": len(df.columns),
+                    "columns_after": len(df.columns),
                     "data": df
                 }
 
@@ -87,19 +107,23 @@ class TypoFix:
 
                 for col in text_cols:
                     col_corrections = 0
-                    for idx, cell_value in enumerate(cleaned_df[col]):
+                    original_values = cleaned_df[col].copy()
+                    
+                    for idx in cleaned_df.index:
+                        cell_value = cleaned_df.loc[idx, col]
+                        
                         if pd.isna(cell_value):
                             continue
                         
                         original_value = str(cell_value)
                         corrected_value = original_value
                         
-                        # Apply word-level corrections
-                        words = re.findall(r'\b\w+\b', original_value.lower())
-                        for word in words:
-                            if word in typo_dict:
-                                corrected_value = re.sub(r'\b' + re.escape(word) + r'\b', 
-                                                       typo_dict[word], corrected_value, flags=re.IGNORECASE)
+                        # Apply word-level corrections (case insensitive)
+                        for typo, correction in typo_dict.items():
+                            # Use word boundaries to avoid partial matches
+                            pattern = r'\b' + re.escape(typo) + r'\b'
+                            if re.search(pattern, corrected_value, re.IGNORECASE):
+                                corrected_value = re.sub(pattern, correction, corrected_value, flags=re.IGNORECASE)
                                 col_corrections += 1
                         
                         if corrected_value != original_value:
@@ -114,8 +138,8 @@ class TypoFix:
                 
                 for col in text_cols:
                     col_corrections = 0
-                    # Get all unique values in the column
-                    unique_values = cleaned_df[col].dropna().unique()
+                    # Get all unique non-null values in the column
+                    unique_values = cleaned_df[col].dropna().astype(str).unique()
                     
                     if len(unique_values) < 2:
                         continue
@@ -124,31 +148,34 @@ class TypoFix:
                     corrections_map = {}
                     value_counts = cleaned_df[col].value_counts()
                     
+                    # Compare each value with every other value
                     for i, val1 in enumerate(unique_values):
-                        if pd.isna(val1):
-                            continue
                         val1_str = str(val1).lower().strip()
                         
                         for j, val2 in enumerate(unique_values[i+1:], i+1):
-                            if pd.isna(val2):
-                                continue
                             val2_str = str(val2).lower().strip()
+                            
+                            # Skip if strings are too different in length
+                            if abs(len(val1_str) - len(val2_str)) > max(len(val1_str), len(val2_str)) * 0.3:
+                                continue
                             
                             similarity = SequenceMatcher(None, val1_str, val2_str).ratio() * 100
                             
-                            if similarity >= similarity_threshold:
+                            if similarity >= similarity_threshold and val1 != val2:
                                 # Choose the more frequent value as the correct one
-                                if value_counts[val1] > value_counts[val2]:
-                                    corrections_map[val2] = val1
-                                else:
-                                    corrections_map[val1] = val2
+                                if val1 in value_counts and val2 in value_counts:
+                                    if value_counts[val1] >= value_counts[val2]:
+                                        corrections_map[val2] = val1
+                                    else:
+                                        corrections_map[val1] = val2
                     
                     # Apply corrections
                     for old_val, new_val in corrections_map.items():
                         mask = cleaned_df[col] == old_val
-                        cleaned_df.loc[mask, col] = new_val
                         corrections_count = mask.sum()
-                        col_corrections += corrections_count
+                        if corrections_count > 0:
+                            cleaned_df.loc[mask, col] = new_val
+                            col_corrections += corrections_count
                     
                     if col_corrections > 0:
                         status_updates.append(f"Column {col}: Fixed {col_corrections} fuzzy matches")
@@ -157,11 +184,11 @@ class TypoFix:
             elif method == "spell_check":
                 status_updates.append("Applying basic spell checking...")
                 
-                # This is a simplified spell check - in production you'd use a library like pyspellchecker
+                # This is a simplified spell check using frequency analysis
                 for col in text_cols:
                     col_corrections = 0
                     
-                    # Basic spell check using word frequency
+                    # Get all words from the column
                     all_words = []
                     for val in cleaned_df[col].dropna():
                         words = re.findall(r'\b\w+\b', str(val).lower())
@@ -171,9 +198,16 @@ class TypoFix:
                         continue
                     
                     word_freq = Counter(all_words)
-                    common_words = set([word for word, freq in word_freq.most_common(100)])
+                    # Consider words that appear more than once as "correct"
+                    common_words = set([word for word, freq in word_freq.items() if freq > 1])
                     
-                    for idx, cell_value in enumerate(cleaned_df[col]):
+                    # If we don't have enough common words, use the most frequent ones
+                    if len(common_words) < 10:
+                        common_words = set([word for word, freq in word_freq.most_common(50)])
+                    
+                    for idx in cleaned_df.index:
+                        cell_value = cleaned_df.loc[idx, col]
+                        
                         if pd.isna(cell_value):
                             continue
                         
@@ -182,7 +216,7 @@ class TypoFix:
                         
                         words = re.findall(r'\b\w+\b', original_value.lower())
                         for word in words:
-                            if word not in common_words and len(word) > 3:
+                            if len(word) > 2 and word not in common_words:
                                 # Find the most similar word from common words
                                 best_match = None
                                 best_similarity = 0
@@ -195,8 +229,8 @@ class TypoFix:
                                             best_match = common_word
                                 
                                 if best_match:
-                                    corrected_value = re.sub(r'\b' + re.escape(word) + r'\b', 
-                                                           best_match, corrected_value, flags=re.IGNORECASE)
+                                    pattern = r'\b' + re.escape(word) + r'\b'
+                                    corrected_value = re.sub(pattern, best_match, corrected_value, flags=re.IGNORECASE)
                                     col_corrections += 1
                         
                         if corrected_value != original_value:
@@ -227,7 +261,9 @@ class TypoFix:
             }
 
         except Exception as e:
-            logging.error(f"Error in fix_typos: {e}")
+            error_msg = f"Error in fix_typos: {e}"
+            logging.error(error_msg)
+            status_updates.append(f"Error: {error_msg}")
             return {
                 "status": "error",
                 "message": str(e),

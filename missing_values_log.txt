@@ -1,0 +1,94 @@
+2025-08-24 19:11:53,668 - INFO - Starting pipeline for file: test_data.csv
+2025-08-24 19:11:53,669 - INFO - Running missing values operation...
+2025-08-24 19:11:53,671 - INFO - Before cleaning, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,673 - INFO - Found 6 total missing values
+2025-08-24 19:11:53,673 - INFO - After cleaning: 4 rows, 6 columns
+2025-08-24 19:11:53,673 - INFO - Missing values: 6 -> 0
+2025-08-24 19:11:53,675 - INFO - Saved intermediate result for missing_values to temp_missing_values_20250824_191153.csv
+2025-08-24 19:11:53,675 - INFO - Missing values operation completed successfully
+2025-08-24 19:11:53,680 - INFO - Final data shape: (4, 6)
+2025-08-24 19:11:53,682 - INFO - Final data saved to: test_missing_values.csv
+2025-08-24 19:11:53,682 - INFO - Cleaned up temporary file: temp_missing_values_20250824_191153.csv
+2025-08-24 19:11:53,682 - INFO - Pipeline completed successfully. Final shape: (4, 6)
+2025-08-24 19:11:53,683 - INFO - Starting pipeline for file: test_data.csv
+2025-08-24 19:11:53,683 - INFO - Running duplicates removal operation...
+2025-08-24 19:11:53,686 - INFO - Before cleaning, dataset has 10 rows
+2025-08-24 19:11:53,687 - INFO - Found 1 duplicate rows
+2025-08-24 19:11:53,690 - INFO - After cleaning, dataset has 9 rows
+2025-08-24 19:11:53,692 - INFO - Saved intermediate result for duplicates to temp_duplicates_20250824_191153.csv
+2025-08-24 19:11:53,692 - INFO - Duplicates removal operation completed successfully
+2025-08-24 19:11:53,695 - INFO - Final data shape: (9, 6)
+2025-08-24 19:11:53,697 - INFO - Final data saved to: test_duplicates.csv
+2025-08-24 19:11:53,697 - INFO - Cleaned up temporary file: temp_duplicates_20250824_191153.csv
+2025-08-24 19:11:53,697 - INFO - Pipeline completed successfully. Final shape: (9, 6)
+2025-08-24 19:11:53,698 - INFO - Starting pipeline for file: test_data.csv
+2025-08-24 19:11:53,698 - INFO - Running encoding operation...
+2025-08-24 19:11:53,700 - INFO - Before encoding, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,702 - INFO - Encoding 3 categorical columns
+2025-08-24 19:11:53,706 - INFO - After encoding, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,708 - INFO - Saved intermediate result for encoding to temp_encoding_20250824_191153.csv
+2025-08-24 19:11:53,708 - INFO - Encoding operation completed successfully
+2025-08-24 19:11:53,709 - INFO - Final data shape: (10, 6)
+2025-08-24 19:11:53,712 - INFO - Final data saved to: test_encoding.csv
+2025-08-24 19:11:53,712 - INFO - Cleaned up temporary file: temp_encoding_20250824_191153.csv
+2025-08-24 19:11:53,712 - INFO - Pipeline completed successfully. Final shape: (10, 6)
+2025-08-24 19:11:53,713 - INFO - Starting pipeline for file: test_data.csv
+2025-08-24 19:11:53,713 - INFO - Running typo fix operation...
+2025-08-24 19:11:53,714 - INFO - Before typo fix, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,715 - INFO - Processing 3 text columns for typos
+2025-08-24 19:11:53,718 - INFO - After typo fix, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,720 - INFO - Saved intermediate result for typo_fix to temp_typo_fix_20250824_191153.csv
+2025-08-24 19:11:53,720 - INFO - Typo fix operation completed successfully
+2025-08-24 19:11:53,722 - INFO - Final data shape: (10, 6)
+2025-08-24 19:11:53,723 - INFO - Final data saved to: test_typo_fix.csv
+2025-08-24 19:11:53,724 - INFO - Cleaned up temporary file: temp_typo_fix_20250824_191153.csv
+2025-08-24 19:11:53,724 - INFO - Pipeline completed successfully. Final shape: (10, 6)
+2025-08-24 19:11:53,725 - INFO - Starting pipeline for file: test_data.csv
+2025-08-24 19:11:53,725 - INFO - Running normalization operation...
+2025-08-24 19:11:53,726 - INFO - Before normalization, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,727 - INFO - Normalizing 3 numerical columns
+2025-08-24 19:11:53,741 - INFO - After normalization, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,743 - INFO - Saved intermediate result for normalization to temp_normalization_20250824_191153.csv
+2025-08-24 19:11:53,743 - INFO - Normalization operation completed successfully
+2025-08-24 19:11:53,744 - INFO - Final data shape: (10, 6)
+2025-08-24 19:11:53,746 - INFO - Final data saved to: test_normalization.csv
+2025-08-24 19:11:53,746 - INFO - Cleaned up temporary file: temp_normalization_20250824_191153.csv
+2025-08-24 19:11:53,746 - INFO - Pipeline completed successfully. Final shape: (10, 6)
+2025-08-24 19:11:53,749 - INFO - Starting pipeline for file: test_data.csv
+2025-08-24 19:11:53,749 - INFO - Running missing values operation...
+2025-08-24 19:11:53,752 - INFO - Before cleaning, dataset has 10 rows and 6 columns
+2025-08-24 19:11:53,753 - INFO - Found 6 total missing values
+2025-08-24 19:11:53,757 - INFO - After cleaning: 10 rows, 6 columns
+2025-08-24 19:11:53,757 - INFO - Missing values: 6 -> 0
+2025-08-24 19:11:53,759 - INFO - Saved intermediate result for missing_values to temp_missing_values_20250824_191153.csv
+2025-08-24 19:11:53,759 - INFO - Missing values operation completed successfully
+2025-08-24 19:11:53,759 - INFO - Running duplicates removal operation...
+2025-08-24 19:11:53,760 - INFO - Before cleaning, dataset has 10 rows
+2025-08-24 19:11:53,761 - INFO - Found 1 duplicate rows
+2025-08-24 19:11:53,762 - INFO - After cleaning, dataset has 9 rows
+2025-08-24 19:11:53,763 - INFO - Saved intermediate result for duplicates to temp_duplicates_20250824_191153.csv
+2025-08-24 19:11:53,763 - INFO - Duplicates removal operation completed successfully
+2025-08-24 19:11:53,763 - INFO - Running encoding operation...
+2025-08-24 19:11:53,765 - INFO - Before encoding, dataset has 9 rows and 6 columns
+2025-08-24 19:11:53,765 - INFO - Encoding 3 categorical columns
+2025-08-24 19:11:53,767 - INFO - After encoding, dataset has 9 rows and 6 columns
+2025-08-24 19:11:53,769 - INFO - Saved intermediate result for encoding to temp_encoding_20250824_191153.csv
+2025-08-24 19:11:53,769 - INFO - Encoding operation completed successfully
+2025-08-24 19:11:53,769 - INFO - Running typo fix operation...
+2025-08-24 19:11:53,771 - INFO - Before typo fix, dataset has 9 rows and 6 columns
+2025-08-24 19:11:53,772 - INFO - Saved intermediate result for typo_fix to temp_typo_fix_20250824_191153.csv
+2025-08-24 19:11:53,772 - INFO - Typo fix operation completed successfully
+2025-08-24 19:11:53,772 - INFO - Running normalization operation...
+2025-08-24 19:11:53,774 - INFO - Before normalization, dataset has 9 rows and 6 columns
+2025-08-24 19:11:53,774 - INFO - Normalizing 6 numerical columns
+2025-08-24 19:11:53,796 - INFO - After normalization, dataset has 9 rows and 6 columns
+2025-08-24 19:11:53,797 - INFO - Saved intermediate result for normalization to temp_normalization_20250824_191153.csv
+2025-08-24 19:11:53,797 - INFO - Normalization operation completed successfully
+2025-08-24 19:11:53,799 - INFO - Final data shape: (9, 6)
+2025-08-24 19:11:53,801 - INFO - Final data saved to: test_combined.csv
+2025-08-24 19:11:53,802 - INFO - Cleaned up temporary file: temp_duplicates_20250824_191153.csv
+2025-08-24 19:11:53,802 - INFO - Cleaned up temporary file: temp_encoding_20250824_191153.csv
+2025-08-24 19:11:53,803 - INFO - Cleaned up temporary file: temp_missing_values_20250824_191153.csv
+2025-08-24 19:11:53,803 - INFO - Cleaned up temporary file: temp_normalization_20250824_191153.csv
+2025-08-24 19:11:53,803 - INFO - Cleaned up temporary file: temp_typo_fix_20250824_191153.csv
+2025-08-24 19:11:53,803 - INFO - Pipeline completed successfully. Final shape: (9, 6)
