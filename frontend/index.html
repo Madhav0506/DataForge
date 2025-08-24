@@ -4,365 +4,730 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Cleaning Pipeline</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .operation-card {
-            transition: all 0.3s ease;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .operation-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
         }
-        .file-upload-area {
-            border: 2px dashed #dee2e6;
-            border-radius: 10px;
-            padding: 40px;
-            text-align: center;
-            transition: all 0.3s ease;
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
         }
-        .file-upload-area:hover {
-            border-color: #007bff;
-            background-color: #f8f9fa;
-        }
-        .file-upload-area.dragover {
-            border-color: #007bff;
-            background-color: #e3f2fd;
-        }
-        .progress-bar {
-            height: 20px;
-            border-radius: 10px;
-        }
-        .status-badge {
-            font-size: 0.8rem;
-        }
-        .dataset-info {
+
+        .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            border-radius: 15px;
-            padding: 20px;
+            padding: 30px;
+            text-align: center;
         }
-        .operation-section {
-            background: #f8f9fa;
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
             border-radius: 15px;
-            padding: 20px;
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(45deg, #f8f9ff, #fff);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-area.drag-over {
+            border-color: #764ba2;
+            background: linear-gradient(45deg, #667eea10, #764ba220);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .upload-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .dataset-info {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
             margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .info-item h4 {
+            color: #667eea;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .info-item p {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .operations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .operation-card {
+            background: linear-gradient(145deg, #f8f9ff, #fff);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e1e8ff;
+            transition: all 0.3s ease;
+        }
+
+        .operation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+        }
+
+        .operation-card.enabled {
+            border-color: #667eea;
+            background: linear-gradient(145deg, #667eea10, #fff);
+        }
+
+        .operation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .operation-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::before {
+            transform: translateX(26px);
+        }
+
+        .operation-options {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .operation-options.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e8ff;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .process-button {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 30px 0;
+        }
+
+        .process-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(40, 167, 69, 0.3);
+        }
+
+        .process-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            background: linear-gradient(145deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .error {
+            background: linear-gradient(145deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            color: #721c24;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .download-button {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(23, 162, 184, 0.3);
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="#">
-                <i class="fas fa-database me-2"></i>
-                Data Cleaning Pipeline
-            </a>
-            <div class="navbar-nav ms-auto">
-                <span class="navbar-text me-3">
-                    <i class="fas fa-circle text-success me-1"></i>
-                    <span id="connection-status">Connecting...</span>
-                </span>
-                <a class="nav-link" href="http://localhost:8000/docs" target="_blank" title="API Documentation">
-                    <i class="fas fa-book me-1"></i>
-                    API Docs
-                </a>
-            </div>
+    <div class="container">
+        <div class="header">
+            <h1>Data Cleaning Pipeline</h1>
+            <p>Upload your CSV file and clean your data with powerful automated tools</p>
         </div>
-    </nav>
 
-    <div class="container mt-4">
-        <!-- File Upload Section -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5><i class="fas fa-upload me-2"></i>Upload Dataset</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="file-upload-area" id="fileUploadArea">
-                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-                            <h5>Drag & Drop your CSV file here</h5>
-                            <p class="text-muted">or click to browse</p>
-                            <input type="file" id="fileInput" accept=".csv" style="display: none;">
-                            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
-                                <i class="fas fa-folder-open me-2"></i>Browse Files
-                            </button>
-                        </div>
-                        <div id="uploadProgress" class="mt-3" style="display: none;">
-                            <div class="progress">
-                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
-                                     role="progressbar" style="width: 0%"></div>
-                            </div>
-                            <small class="text-muted mt-1">Uploading...</small>
-                        </div>
+        <div class="content">
+            <!-- File Upload Section -->
+            <div class="section">
+                <h2>📁 Upload Dataset</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div>
+                        <h3>Drop your CSV file here or click to browse</h3>
+                        <p>Supported formats: .csv</p>
+                        <input type="file" id="fileInput" class="file-input" accept=".csv">
+                        <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                            Choose File
+                        </button>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Dataset Information -->
-        <div id="datasetInfo" class="row mt-4" style="display: none;">
-            <div class="col-12">
-                <div class="dataset-info">
-                    <h5><i class="fas fa-info-circle me-2"></i>Dataset Information</h5>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h4 id="rowCount">-</h4>
-                                <small>Rows</small>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h4 id="colCount">-</h4>
-                                <small>Columns</small>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h4 id="missingCount">-</h4>
-                                <small>Missing Values</small>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="text-center">
-                                <h4 id="duplicateCount">-</h4>
-                                <small>Duplicates</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <h6>Sample Data:</h6>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-light">
-                                <thead id="sampleTableHead"></thead>
-                                <tbody id="sampleTableBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+            <!-- Dataset Info Section -->
+            <div id="datasetInfo" class="section hidden">
+                <h2>📊 Dataset Information</h2>
+                <div id="datasetInfoContent"></div>
             </div>
-        </div>
 
-        <!-- Pipeline Operations -->
-        <div id="pipelineOperations" class="row mt-4" style="display: none;">
-            <div class="col-12">
-                <div class="operation-section">
-                    <h5><i class="fas fa-cogs me-2"></i>Pipeline Operations</h5>
-                    <p class="text-muted">Select which operations to run on your dataset:</p>
+            <!-- Operations Section -->
+            <div id="operationsSection" class="section hidden">
+                <h2>🛠️ Cleaning Operations</h2>
+                <div class="operations-grid">
                     
                     <!-- Missing Values -->
-                    <div class="card operation-card mb-3">
-                        <div class="card-body">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="missingValuesToggle">
-                                <label class="form-check-label fw-bold" for="missingValuesToggle">
-                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Handle Missing Values
-                                </label>
+                    <div class="operation-card">
+                        <div class="operation-header">
+                            <div class="operation-title">Missing Values</div>
+                            <div class="toggle-switch" onclick="toggleOperation('missing_values', this)"></div>
+                        </div>
+                        <p>Handle missing values in your dataset</p>
+                        <div class="operation-options" id="missing_values_options">
+                            <div class="form-group">
+                                <label>Strategy:</label>
+                                <select id="missing_values_strategy">
+                                    <option value="drop_rows">Drop rows with missing values</option>
+                                    <option value="drop_rows_threshold">Drop rows above threshold</option>
+                                    <option value="drop_columns">Drop columns with missing values</option>
+                                    <option value="drop_columns_threshold">Drop columns above threshold</option>
+                                    <option value="fill_mean">Fill with mean/mode</option>
+                                    <option value="fill_median">Fill with median/mode</option>
+                                    <option value="fill_mode">Fill with mode</option>
+                                    <option value="forward_fill">Forward fill</option>
+                                    <option value="backward_fill">Backward fill</option>
+                                </select>
                             </div>
-                            <div id="missingValuesConfig" class="mt-3" style="display: none;">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Strategy:</label>
-                                        <select class="form-select" id="missingValuesStrategy">
-                                            <option value="drop_rows">Drop Rows</option>
-                                            <option value="drop_rows_threshold">Drop Rows (Threshold)</option>
-                                            <option value="drop_columns">Drop Columns</option>
-                                            <option value="drop_columns_threshold">Drop Columns (Threshold)</option>
-                                            <option value="fill_mean">Fill with Mean</option>
-                                            <option value="fill_median">Fill with Median</option>
-                                            <option value="fill_mode">Fill with Mode</option>
-                                            <option value="forward_fill">Forward Fill</option>
-                                            <option value="backward_fill">Backward Fill</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Threshold (0.0 - 1.0):</label>
-                                        <input type="number" class="form-control" id="missingValuesThreshold" 
-                                               min="0" max="1" step="0.1" value="0.5">
-                                    </div>
-                                </div>
+                            <div class="form-group">
+                                <label>Threshold (0.0-1.0):</label>
+                                <input type="number" id="missing_values_threshold" min="0" max="1" step="0.1" value="0.5">
                             </div>
                         </div>
                     </div>
 
                     <!-- Duplicates -->
-                    <div class="card operation-card mb-3">
-                        <div class="card-body">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="duplicatesToggle">
-                                <label class="form-check-label fw-bold" for="duplicatesToggle">
-                                    <i class="fas fa-copy text-info me-2"></i>Remove Duplicates
-                                </label>
-                            </div>
+                    <div class="operation-card">
+                        <div class="operation-header">
+                            <div class="operation-title">Remove Duplicates</div>
+                            <div class="toggle-switch" onclick="toggleOperation('duplicates', this)"></div>
+                        </div>
+                        <p>Remove duplicate rows from your dataset</p>
+                        <div class="operation-options" id="duplicates_options">
+                            <p>No additional options required</p>
                         </div>
                     </div>
 
                     <!-- Encoding -->
-                    <div class="card operation-card mb-3">
-                        <div class="card-body">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="encodingToggle">
-                                <label class="form-check-label fw-bold" for="encodingToggle">
-                                    <i class="fas fa-code text-success me-2"></i>Categorical Encoding
-                                </label>
-                            </div>
-                            <div id="encodingConfig" class="mt-3" style="display: none;">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Method:</label>
-                                        <select class="form-select" id="encodingMethod">
-                                            <option value="label">Label Encoding</option>
-                                            <option value="onehot">One-Hot Encoding</option>
-                                            <option value="target">Target Encoding</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-check mt-4">
-                                            <input class="form-check-input" type="checkbox" id="dropFirst">
-                                            <label class="form-check-label" for="dropFirst">
-                                                Drop First Column (for One-Hot)
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
+                    <div class="operation-card">
+                        <div class="operation-header">
+                            <div class="operation-title">Categorical Encoding</div>
+                            <div class="toggle-switch" onclick="toggleOperation('encoding', this)"></div>
+                        </div>
+                        <p>Encode categorical variables for machine learning</p>
+                        <div class="operation-options" id="encoding_options">
+                            <div class="form-group">
+                                <label>Method:</label>
+                                <select id="encoding_method">
+                                    <option value="label">Label Encoding</option>
+                                    <option value="onehot">One-Hot Encoding</option>
+                                    <option value="target">Target Encoding</option>
+                                </select>
                             </div>
                         </div>
                     </div>
 
                     <!-- Typo Fix -->
-                    <div class="card operation-card mb-3">
-                        <div class="card-body">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="typoFixToggle">
-                                <label class="form-check-label fw-bold" for="typoFixToggle">
-                                    <i class="fas fa-spell-check text-danger me-2"></i>Fix Typos
-                                </label>
+                    <div class="operation-card">
+                        <div class="operation-header">
+                            <div class="operation-title">Fix Typos</div>
+                            <div class="toggle-switch" onclick="toggleOperation('typo_fix', this)"></div>
+                        </div>
+                        <p>Correct spelling errors and typos in text columns</p>
+                        <div class="operation-options" id="typo_fix_options">
+                            <div class="form-group">
+                                <label>Method:</label>
+                                <select id="typo_fix_method">
+                                    <option value="common_typos">Common Typos</option>
+                                    <option value="fuzzy_match">Fuzzy Matching</option>
+                                    <option value="spell_check">Spell Check</option>
+                                </select>
                             </div>
-                            <div id="typoFixConfig" class="mt-3" style="display: none;">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Method:</label>
-                                        <select class="form-select" id="typoFixMethod">
-                                            <option value="common_typos">Common Typos</option>
-                                            <option value="fuzzy_match">Fuzzy Matching</option>
-                                            <option value="spell_check">Spell Check</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Similarity Threshold:</label>
-                                        <input type="number" class="form-control" id="similarityThreshold" 
-                                               min="0" max="100" value="80">
-                                    </div>
-                                </div>
+                            <div class="form-group">
+                                <label>Similarity Threshold (0-100):</label>
+                                <input type="number" id="typo_fix_threshold" min="0" max="100" value="80">
                             </div>
                         </div>
                     </div>
 
                     <!-- Normalization -->
-                    <div class="card operation-card mb-3">
-                        <div class="card-body">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="normalizationToggle">
-                                <label class="form-check-label fw-bold" for="normalizationToggle">
-                                    <i class="fas fa-chart-line text-primary me-2"></i>Normalize Data
-                                </label>
-                            </div>
-                            <div id="normalizationConfig" class="mt-3" style="display: none;">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Method:</label>
-                                        <select class="form-select" id="normalizationMethod">
-                                            <option value="standard">Standard Scaler</option>
-                                            <option value="minmax">Min-Max Scaler</option>
-                                            <option value="robust">Robust Scaler</option>
-                                            <option value="normalize">Normalize</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-check mt-4">
-                                            <input class="form-check-input" type="checkbox" id="withMean" checked>
-                                            <label class="form-check-label" for="withMean">
-                                                Center to Mean
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="operation-card">
+                        <div class="operation-header">
+                            <div class="operation-title">Normalize Data</div>
+                            <div class="toggle-switch" onclick="toggleOperation('normalization', this)"></div>
                         </div>
-                    </div>
-
-                    <!-- Run Pipeline Button -->
-                    <div class="text-center mt-4">
-                        <button class="btn btn-success btn-lg" id="runPipelineBtn" onclick="runPipeline()">
-                            <i class="fas fa-play me-2"></i>Run Pipeline
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pipeline Progress -->
-        <div id="pipelineProgress" class="row mt-4" style="display: none;">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5><i class="fas fa-tasks me-2"></i>Pipeline Progress</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="progress mb-3">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
-                                 id="pipelineProgressBar" role="progressbar" style="width: 0%"></div>
-                        </div>
-                        <div id="pipelineStatus" class="text-center">
-                            <p class="text-muted">Preparing pipeline...</p>
-                        </div>
-                        <div id="operationLogs" class="mt-3"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Results Section -->
-        <div id="resultsSection" class="row mt-4" style="display: none;">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5><i class="fas fa-check-circle text-success me-2"></i>Pipeline Completed!</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h6>Results Summary:</h6>
-                                <ul class="list-group list-group-flush" id="resultsSummary"></ul>
-                            </div>
-                            <div class="col-md-6">
-                                <h6>Download Cleaned Data:</h6>
-                                <div class="d-grid">
-                                    <button class="btn btn-primary" id="downloadBtn">
-                                        <i class="fas fa-download me-2"></i>Download Cleaned CSV
-                                    </button>
-                                </div>
+                        <p>Normalize numerical columns for better model performance</p>
+                        <div class="operation-options" id="normalization_options">
+                            <div class="form-group">
+                                <label>Method:</label>
+                                <select id="normalization_method">
+                                    <option value="standard">Standard Scaling</option>
+                                    <option value="minmax">Min-Max Scaling</option>
+                                    <option value="robust">Robust Scaling</option>
+                                    <option value="normalize">Normalization</option>
+                                </select>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <button class="process-button" id="processButton" onclick="processData()" disabled>
+                    🚀 Process Data
+                </button>
             </div>
+
+            <!-- Loading Section -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <h3>Processing your data...</h3>
+                <p>This may take a few moments depending on your dataset size.</p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="hidden"></div>
         </div>
     </div>
 
-    <!-- Toast Notifications -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="notificationToast" class="toast" role="alert">
-            <div class="toast-header">
-                <strong class="me-auto" id="toastTitle">Notification</strong>
-                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
-            </div>
-            <div class="toast-body" id="toastBody"></div>
-        </div>
-    </div>
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let currentFile = null;
+        let enabledOperations = new Set();
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            if (!file.name.endsWith('.csv')) {
+                showError('Please upload a CSV file only.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showLoading(true);
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    currentFile = result.file_path;
+                    showDatasetInfo(result.dataset_info);
+                    document.getElementById('operationsSection').classList.remove('hidden');
+                    document.getElementById('processButton').disabled = false;
+                } else {
+                    showError('Upload failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                showError('Upload failed: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showDatasetInfo(info) {
+            const infoSection = document.getElementById('datasetInfo');
+            const infoContent = document.getElementById('datasetInfoContent');
+            
+            const [rows, cols] = info.shape;
+            const totalMissing = Object.values(info.missing_values).reduce((a, b) => a + b, 0);
+            const memoryMB = (info.memory_usage / 1024 / 1024).toFixed(2);
+
+            infoContent.innerHTML = `
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h4>Rows</h4>
+                        <p>${rows.toLocaleString()}</p>
+                    </div>
+                    <div class="info-item">
+                        <h4>Columns</h4>
+                        <p>${cols}</p>
+                    </div>
+                    <div class="info-item">
+                        <h4>Missing Values</h4>
+                        <p>${totalMissing.toLocaleString()}</p>
+                    </div>
+                    <div class="info-item">
+                        <h4>Duplicates</h4>
+                        <p>${info.duplicates.toLocaleString()}</p>
+                    </div>
+                    <div class="info-item">
+                        <h4>Memory Usage</h4>
+                        <p>${memoryMB} MB</p>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h4>Columns:</h4>
+                    <p>${info.columns.join(', ')}</p>
+                </div>
+            `;
+
+            infoSection.classList.remove('hidden');
+        }
+
+        function toggleOperation(operationName, toggleElement) {
+            const isEnabled = enabledOperations.has(operationName);
+            const operationCard = toggleElement.closest('.operation-card');
+            const options = document.getElementById(`${operationName}_options`);
+
+            if (isEnabled) {
+                enabledOperations.delete(operationName);
+                toggleElement.classList.remove('active');
+                operationCard.classList.remove('enabled');
+                options.classList.remove('show');
+            } else {
+                enabledOperations.add(operationName);
+                toggleElement.classList.add('active');
+                operationCard.classList.add('enabled');
+                options.classList.add('show');
+            }
+        }
+
+        async function processData() {
+            if (!currentFile || enabledOperations.size === 0) {
+                showError('Please upload a file and select at least one operation.');
+                return;
+            }
+
+            const operations = {};
+
+            // Build operations configuration
+            enabledOperations.forEach(op => {
+                operations[op] = { enabled: true };
+
+                if (op === 'missing_values') {
+                    operations[op].strategy = document.getElementById('missing_values_strategy').value;
+                    operations[op].threshold = parseFloat(document.getElementById('missing_values_threshold').value);
+                } else if (op === 'encoding') {
+                    operations[op].method = document.getElementById('encoding_method').value;
+                } else if (op === 'typo_fix') {
+                    operations[op].method = document.getElementById('typo_fix_method').value;
+                    operations[op].similarity_threshold = parseInt(document.getElementById('typo_fix_threshold').value);
+                } else if (op === 'normalization') {
+                    operations[op].method = document.getElementById('normalization_method').value;
+                }
+            });
+
+            try {
+                showLoading(true);
+                const formData = new FormData();
+                formData.append('file_path', currentFile);
+                formData.append('operations', JSON.stringify(operations));
+
+                const response = await fetch(`${API_BASE}/clean-data`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    showResults(result);
+                } else {
+                    showError('Processing failed: ' + result.detail);
+                }
+            } catch (error) {
+                showError('Processing failed: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showResults(result) {
+            const resultsDiv = document.getElementById('results');
+            const [finalRows, finalCols] = result.result.final_data_shape;
+            
+            let operationsSummary = '';
+            result.result.operations.forEach(op => {
+                const opName = Object.keys(op)[0];
+                const opResult = op[opName];
+                if (opResult.status === 'success') {
+                    operationsSummary += `<li><strong>${opName.replace('_', ' ').toUpperCase()}</strong>: Completed successfully</li>`;
+                }
+            });
+
+            resultsDiv.innerHTML = `
+                <div class="results">
+                    <h2>✅ Processing Complete!</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <h4>Final Rows</h4>
+                            <p>${finalRows.toLocaleString()}</p>
+                        </div>
+                        <div class="info-item">
+                            <h4>Final Columns</h4>
+                            <p>${finalCols}</p>
+                        </div>
+                    </div>
+                    <h3>Operations Completed:</h3>
+                    <ul>${operationsSummary}</ul>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <a href="${API_BASE}${result.download_url}" class="download-button" download>
+                            💾 Download Cleaned Data
+                        </a>
+                    </div>
+                </div>
+            `;
+            resultsDiv.classList.remove('hidden');
+        }
+
+        function showError(message) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="error">
+                    <h2>❌ Error</h2>
+                    <p>${message}</p>
+                </div>
+            `;
+            resultsDiv.classList.remove('hidden');
+        }
+
+        function showLoading(show) {
+            const loadingDiv = document.getElementById('loading');
+            const processButton = document.getElementById('processButton');
+            
+            if (show) {
+                loadingDiv.style.display = 'block';
+                processButton.disabled = true;
+                document.getElementById('results').classList.add('hidden');
+            } else {
+                loadingDiv.style.display = 'none';
+                processButton.disabled = false;
+            }
+        }
+    </script>
 </body>
 </html>

@@ -7,10 +7,18 @@ import tempfile
 import json
 from typing import Optional, Dict, Any
 import sys
-import os
 
-# Add the parent directory to the path to import the pipeline
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Add the current directory and pipeline directory to the path
+current_dir = os.path.dirname(os.path.abspath(__file__))
+pipeline_dir = os.path.join(current_dir, 'pipeline')
+if os.path.exists(pipeline_dir):
+    sys.path.append(pipeline_dir)
+else:
+    # Try parent directory structure
+    parent_dir = os.path.dirname(current_dir)
+    pipeline_dir = os.path.join(parent_dir, 'pipeline')
+    if os.path.exists(pipeline_dir):
+        sys.path.append(pipeline_dir)
 
 from pipeline import DataCleaningPipeline
 

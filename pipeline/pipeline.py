@@ -2,22 +2,28 @@ import pandas as pd
 import os
 import json
 import logging
+import sys
 from datetime import datetime
-from MissingValues import MissingValues
-from Duplicate import Duplicate
-from Encoding import Encoding
-from TypoFix import TypoFix
-from Normalisation import Normalisation
 
-# Configure logging to write to a file in the same directory as this script
-import os
-log_dir = os.path.dirname(os.path.abspath(__file__))
-log_file = os.path.join(log_dir, "pipeline_log.txt")
+# Add the methods directory to the Python path
+current_dir = os.path.dirname(os.path.abspath(__file__))
+methods_dir = os.path.join(os.path.dirname(current_dir), 'methods')
+sys.path.append(methods_dir)
 
+# Import the methods
+from methods.missingValues import MissingValues
+from methods.duplicate import Duplicate
+from methods.encoding import Encoding
+from methods.spellingFix import TypoFix
+from methods.normalisation import Normalisation
+
+# Configure logging
+log_file = os.path.join(current_dir, "pipeline_log.txt")
 logging.basicConfig(
     filename=log_file,
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    filemode='a'
 )
 
 class DataCleaningPipeline:
@@ -370,4 +376,4 @@ class DataCleaningPipeline:
                 if method not in valid_methods:
                     errors.append(f"Invalid normalization method: {method}")
         
-        return {"valid": len(errors) == 0, "errors": errors}    
+        return {"valid": len(errors) == 0, "errors": errors}
