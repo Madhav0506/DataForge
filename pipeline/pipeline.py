@@ -1,16 +1,13 @@
 import pandas as pd
+import numpy as np
 import os
 import json
 import logging
 import sys
+import math
 from datetime import datetime
 
-# Add the methods directory to the Python path
-current_dir = os.path.dirname(os.path.abspath(__file__))
-methods_dir = os.path.join(os.path.dirname(current_dir), 'methods')
-sys.path.append(methods_dir)
-
-# Import the methods
+# Import the methods (fixed import paths)
 from methods.missingValues import MissingValues
 from methods.duplicate import Duplicate
 from methods.encoding import Encoding
@@ -18,6 +15,7 @@ from methods.spellingFix import TypoFix
 from methods.normalisation import Normalisation
 
 # Configure logging
+current_dir = os.path.dirname(os.path.abspath(__file__))
 log_file = os.path.join(current_dir, "pipeline_log.txt")
 logging.basicConfig(
     filename=log_file,
@@ -25,6 +23,60 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
     filemode='a'
 )
+
+def sanitize_for_json(obj):
+    """
+    Recursively sanitize data to make it JSON-compliant.
+    Handles NaN, infinity, and other problematic values.
+    """
+    if isinstance(obj, dict):
+        return {key: sanitize_for_json(value) for key, value in obj.items()}
+    elif isinstance(obj, list):
+        return [sanitize_for_json(item) for item in obj]
+    elif isinstance(obj, (np.integer, int)):
+        return int(obj)
+    elif isinstance(obj, (np.floating, float)):
+        if math.isnan(obj) or math.isinf(obj):
+            return None  # Convert NaN/inf to null
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return sanitize_for_json(obj.tolist())
+    elif pd.isna(obj):
+        return None
+    elif hasattr(obj, 'item'):  # numpy scalars
+        return sanitize_for_json(obj.item())
+    else:
+        return obj
+
+def clean_dataframe_for_processing(df):
+    """
+    Clean a DataFrame to ensure it can be processed and saved properly.
+    """
+    cleaned_df = df.copy()
+    
+    # Replace inf and -inf with NaN, then handle appropriately
+    numeric_cols = cleaned_df.select_dtypes(include=[np.number]).columns
+    
+    for col in numeric_cols:
+        # Replace infinite values with NaN
+        cleaned_df[col] = cleaned_df[col].replace([np.inf, -np.inf], np.nan)
+        
+        # Fill remaining NaN with column median, or 0 if all NaN
+        if cleaned_df[col].isnull().all():
+            cleaned_df[col] = 0
+        else:
+            median_val = cleaned_df[col].median()
+            if pd.isna(median_val):
+                cleaned_df[col] = cleaned_df[col].fillna(0)
+            else:
+                cleaned_df[col] = cleaned_df[col].fillna(median_val)
+    
+    # Handle non-numeric columns
+    non_numeric_cols = cleaned_df.select_dtypes(exclude=[np.number]).columns
+    for col in non_numeric_cols:
+        cleaned_df[col] = cleaned_df[col].fillna('')
+    
+    return cleaned_df
 
 class DataCleaningPipeline:
     def __init__(self):
@@ -55,18 +107,33 @@ class DataCleaningPipeline:
             "errors": []
         }
         
-        current_data_path = file_path
-        
         try:
             logging.info(f"Starting pipeline for file: {file_path}")
+            
+            # Load initial data once
+            try:
+                current_df = pd.read_csv(file_path)
+                current_df = clean_dataframe_for_processing(current_df)  # Clean on load
+                logging.info(f"Loaded initial dataset: {current_df.shape}")
+            except Exception as e:
+                error_msg = f"Failed to load input file: {str(e)}"
+                logging.error(error_msg)
+                pipeline_results["errors"].append(error_msg)
+                pipeline_results["status"] = "error"
+                return pipeline_results
             
             # Run missing values handling
             if operations.get("missing_values", {}).get("enabled", False):
                 logging.info("Running missing values operation...")
-                result = self._handle_missing_values(current_data_path, operations["missing_values"])
-                pipeline_results["operations"].append({"missing_values": result})
+                result = self._handle_missing_values(current_df, operations["missing_values"])
+                
+                # Sanitize result for JSON compliance
+                sanitized_result = self._sanitize_operation_result(result)
+                pipeline_results["operations"].append({"missing_values": sanitized_result})
+                
                 if result["status"] == "success":
-                    current_data_path = self._save_intermediate_result(result["data"], "missing_values")
+                    current_df = result["data"]
+                    current_df = clean_dataframe_for_processing(current_df)  # Clean after operation
                     logging.info("Missing values operation completed successfully")
                 else:
                     error_msg = f"Missing values operation failed: {result.get('message', 'Unknown error')}"
@@ -78,10 +145,15 @@ class DataCleaningPipeline:
             # Run duplicate removal
             if operations.get("duplicates", {}).get("enabled", False):
                 logging.info("Running duplicates removal operation...")
-                result = self._handle_duplicates(current_data_path, operations["duplicates"])
-                pipeline_results["operations"].append({"duplicates": result})
+                result = self._handle_duplicates(current_df, operations["duplicates"])
+                
+                # Sanitize result for JSON compliance
+                sanitized_result = self._sanitize_operation_result(result)
+                pipeline_results["operations"].append({"duplicates": sanitized_result})
+                
                 if result["status"] == "success":
-                    current_data_path = self._save_intermediate_result(result["data"], "duplicates")
+                    current_df = result["data"]
+                    current_df = clean_dataframe_for_processing(current_df)  # Clean after operation
                     logging.info("Duplicates removal operation completed successfully")
                 else:
                     error_msg = f"Duplicate removal failed: {result.get('message', 'Unknown error')}"
@@ -93,10 +165,15 @@ class DataCleaningPipeline:
             # Run encoding
             if operations.get("encoding", {}).get("enabled", False):
                 logging.info("Running encoding operation...")
-                result = self._handle_encoding(current_data_path, operations["encoding"])
-                pipeline_results["operations"].append({"encoding": result})
+                result = self._handle_encoding(current_df, operations["encoding"])
+                
+                # Sanitize result for JSON compliance
+                sanitized_result = self._sanitize_operation_result(result)
+                pipeline_results["operations"].append({"encoding": sanitized_result})
+                
                 if result["status"] == "success":
-                    current_data_path = self._save_intermediate_result(result["data"], "encoding")
+                    current_df = result["data"]
+                    current_df = clean_dataframe_for_processing(current_df)  # Clean after operation
                     logging.info("Encoding operation completed successfully")
                 else:
                     error_msg = f"Encoding failed: {result.get('message', 'Unknown error')}"
@@ -108,10 +185,15 @@ class DataCleaningPipeline:
             # Run typo correction
             if operations.get("typo_fix", {}).get("enabled", False):
                 logging.info("Running typo fix operation...")
-                result = self._handle_typo_fix(current_data_path, operations["typo_fix"])
-                pipeline_results["operations"].append({"typo_fix": result})
+                result = self._handle_typo_fix(current_df, operations["typo_fix"])
+                
+                # Sanitize result for JSON compliance
+                sanitized_result = self._sanitize_operation_result(result)
+                pipeline_results["operations"].append({"typo_fix": sanitized_result})
+                
                 if result["status"] == "success":
-                    current_data_path = self._save_intermediate_result(result["data"], "typo_fix")
+                    current_df = result["data"]
+                    current_df = clean_dataframe_for_processing(current_df)  # Clean after operation
                     logging.info("Typo fix operation completed successfully")
                 else:
                     error_msg = f"Typo correction failed: {result.get('message', 'Unknown error')}"
@@ -123,10 +205,15 @@ class DataCleaningPipeline:
             # Run normalization
             if operations.get("normalization", {}).get("enabled", False):
                 logging.info("Running normalization operation...")
-                result = self._handle_normalization(current_data_path, operations["normalization"])
-                pipeline_results["operations"].append({"normalization": result})
+                result = self._handle_normalization(current_df, operations["normalization"])
+                
+                # Sanitize result for JSON compliance
+                sanitized_result = self._sanitize_operation_result(result)
+                pipeline_results["operations"].append({"normalization": sanitized_result})
+                
                 if result["status"] == "success":
-                    current_data_path = self._save_intermediate_result(result["data"], "normalization")
+                    current_df = result["data"]
+                    current_df = clean_dataframe_for_processing(current_df)  # Clean after operation
                     logging.info("Normalization operation completed successfully")
                 else:
                     error_msg = f"Normalization failed: {result.get('message', 'Unknown error')}"
@@ -135,23 +222,18 @@ class DataCleaningPipeline:
                     pipeline_results["status"] = "error"
                     return pipeline_results
             
-            # Load final data
-            try:
-                final_df = pd.read_csv(current_data_path)
-                pipeline_results["final_data_shape"] = final_df.shape
-                logging.info(f"Final data shape: {final_df.shape}")
-            except Exception as e:
-                error_msg = f"Failed to load final data: {str(e)}"
-                logging.error(error_msg)
-                pipeline_results["errors"].append(error_msg)
-                pipeline_results["status"] = "error"
-                return pipeline_results
+            # Set final data shape
+            pipeline_results["final_data_shape"] = [int(current_df.shape[0]), int(current_df.shape[1])]
+            logging.info(f"Final data shape: {current_df.shape}")
             
-            # Save final result
+            # Save final result if output path provided
             if output_path:
                 try:
+                    # Final cleaning before save
+                    final_df = clean_dataframe_for_processing(current_df)
                     final_df.to_csv(output_path, index=False)
                     pipeline_results["output_path"] = output_path
+                    pipeline_results["data_saved"] = True
                     logging.info(f"Final data saved to: {output_path}")
                 except Exception as e:
                     error_msg = f"Failed to save final data: {str(e)}"
@@ -161,10 +243,16 @@ class DataCleaningPipeline:
             
             pipeline_results["end_time"] = datetime.now().isoformat()
             
-            # Clean up intermediate files
-            self._cleanup_intermediate_files()
+            # Calculate processing time
+            try:
+                start_time = datetime.fromisoformat(pipeline_results["start_time"])
+                end_time = datetime.fromisoformat(pipeline_results["end_time"])
+                processing_time = (end_time - start_time).total_seconds()
+                pipeline_results["total_processing_time"] = processing_time
+            except Exception:
+                pipeline_results["total_processing_time"] = None
             
-            logging.info(f"Pipeline completed successfully. Final shape: {final_df.shape}")
+            logging.info(f"Pipeline completed successfully. Final shape: {current_df.shape}")
             return pipeline_results
             
         except Exception as e:
@@ -175,14 +263,25 @@ class DataCleaningPipeline:
             pipeline_results["end_time"] = datetime.now().isoformat()
             return pipeline_results
     
-    def _handle_missing_values(self, file_path: str, config: dict):
+    def _sanitize_operation_result(self, result):
+        """Sanitize operation result by removing DataFrame and cleaning data."""
+        sanitized = result.copy()
+        
+        # Remove DataFrame from result
+        if 'data' in sanitized:
+            del sanitized['data']
+        
+        # Sanitize all other values
+        return sanitize_for_json(sanitized)
+    
+    def _handle_missing_values(self, df: pd.DataFrame, config: dict):
         """Handle missing values operation."""
         try:
             strategy = config.get("strategy", "drop_rows")
             threshold = config.get("threshold", 0.5)
             
             return self.missing_values_handler.fix_missing_values(
-                file_path=file_path,
+                df=df,
                 strategy=strategy,
                 threshold=threshold
             )
@@ -190,15 +289,15 @@ class DataCleaningPipeline:
             logging.error(f"Error in _handle_missing_values: {e}")
             return {"status": "error", "message": str(e)}
     
-    def _handle_duplicates(self, file_path: str, config: dict):
+    def _handle_duplicates(self, df: pd.DataFrame, config: dict):
         """Handle duplicate removal operation."""
         try:
-            return self.duplicate_handler.fix_duplicate(file_path=file_path)
+            return self.duplicate_handler.fix_duplicate(df=df)
         except Exception as e:
             logging.error(f"Error in _handle_duplicates: {e}")
             return {"status": "error", "message": str(e)}
     
-    def _handle_encoding(self, file_path: str, config: dict):
+    def _handle_encoding(self, df: pd.DataFrame, config: dict):
         """Handle encoding operation."""
         try:
             method = config.get("method", "label")
@@ -206,7 +305,7 @@ class DataCleaningPipeline:
             drop_first = config.get("drop_first", False)
             
             return self.encoding_handler.encode_categorical_data(
-                file_path=file_path,
+                df=df,
                 columns=columns,
                 method=method,
                 drop_first=drop_first
@@ -215,7 +314,7 @@ class DataCleaningPipeline:
             logging.error(f"Error in _handle_encoding: {e}")
             return {"status": "error", "message": str(e)}
     
-    def _handle_typo_fix(self, file_path: str, config: dict):
+    def _handle_typo_fix(self, df: pd.DataFrame, config: dict):
         """Handle typo correction operation."""
         try:
             method = config.get("method", "common_typos")
@@ -224,7 +323,7 @@ class DataCleaningPipeline:
             custom_dict = config.get("custom_dict", None)
             
             return self.typo_handler.fix_typos(
-                file_path=file_path,
+                df=df,
                 columns=columns,
                 method=method,
                 similarity_threshold=similarity_threshold,
@@ -234,7 +333,7 @@ class DataCleaningPipeline:
             logging.error(f"Error in _handle_typo_fix: {e}")
             return {"status": "error", "message": str(e)}
     
-    def _handle_normalization(self, file_path: str, config: dict):
+    def _handle_normalization(self, df: pd.DataFrame, config: dict):
         """Handle normalization operation."""
         try:
             method = config.get("method", "standard")
@@ -244,7 +343,7 @@ class DataCleaningPipeline:
             with_std = config.get("with_std", True)
             
             return self.normalization_handler.normalize_data(
-                file_path=file_path,
+                df=df,
                 columns=columns,
                 method=method,
                 feature_range=feature_range,
@@ -255,36 +354,13 @@ class DataCleaningPipeline:
             logging.error(f"Error in _handle_normalization: {e}")
             return {"status": "error", "message": str(e)}
     
-    def _save_intermediate_result(self, df: pd.DataFrame, operation_name: str):
-        """Save intermediate result to temporary file."""
-        try:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            temp_path = f"temp_{operation_name}_{timestamp}.csv"
-            df.to_csv(temp_path, index=False)
-            logging.info(f"Saved intermediate result for {operation_name} to {temp_path}")
-            return temp_path
-        except Exception as e:
-            error_msg = f"Failed to save intermediate result for {operation_name}: {e}"
-            logging.error(error_msg)
-            raise Exception(error_msg)
-    
-    def _cleanup_intermediate_files(self):
-        """Clean up temporary intermediate files."""
-        try:
-            for file in os.listdir("."):
-                if file.startswith("temp_") and file.endswith(".csv"):
-                    try:
-                        os.remove(file)
-                        logging.info(f"Cleaned up temporary file: {file}")
-                    except Exception as e:
-                        logging.warning(f"Failed to remove temporary file {file}: {e}")
-        except Exception as e:
-            logging.warning(f"Error during cleanup: {e}")
-    
     def get_dataset_info(self, file_path: str):
         """Get basic information about the dataset."""
         try:
             df = pd.read_csv(file_path)
+            
+            # Clean the DataFrame first to handle problematic values
+            df = clean_dataframe_for_processing(df)
             
             # Convert pandas types to JSON-serializable types
             dtypes_dict = {}
@@ -302,12 +378,14 @@ class DataCleaningPipeline:
                 cleaned_row = {}
                 for col, val in row.items():
                     if isinstance(val, (int, float)):
-                        if pd.isna(val) or abs(val) == float('inf'):
+                        if pd.isna(val) or math.isinf(val) or math.isnan(val):
                             cleaned_row[col] = None
                         else:
                             cleaned_row[col] = val
+                    elif pd.isna(val):
+                        cleaned_row[col] = None
                     else:
-                        cleaned_row[col] = val
+                        cleaned_row[col] = str(val)
                 cleaned_sample_data.append(cleaned_row)
             
             info = {

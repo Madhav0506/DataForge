@@ -14,7 +14,7 @@ logging.basicConfig(
 )
 
 class Duplicate:
-    def fix_duplicate(self, file_path: str):
+    def fix_duplicate(self, file_path: str, df: pd.DataFrame = None):
         """Cleans duplicates and returns result + status updates."""
         status_updates = []
 

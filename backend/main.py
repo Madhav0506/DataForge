@@ -5,22 +5,17 @@ import os
 import shutil
 import tempfile
 import json
+import math
+import numpy as np
+import pandas as pd
 from typing import Optional, Dict, Any
 import sys
 
-# Add the current directory and pipeline directory to the path
+# Add the current directory to the path for imports
 current_dir = os.path.dirname(os.path.abspath(__file__))
-pipeline_dir = os.path.join(current_dir, 'pipeline')
-if os.path.exists(pipeline_dir):
-    sys.path.append(pipeline_dir)
-else:
-    # Try parent directory structure
-    parent_dir = os.path.dirname(current_dir)
-    pipeline_dir = os.path.join(parent_dir, 'pipeline')
-    if os.path.exists(pipeline_dir):
-        sys.path.append(pipeline_dir)
+sys.path.append(current_dir)
 
-from pipeline import DataCleaningPipeline
+from pipeline.pipeline import DataCleaningPipeline
 
 app = FastAPI(
     title="Data Cleaning Pipeline API",
@@ -44,20 +39,45 @@ pipeline = DataCleaningPipeline()
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
+def sanitize_for_json(obj):
+    """
+    Recursively sanitize data to make it JSON-compliant.
+    Handles NaN, infinity, and other problematic values.
+    """
+    if isinstance(obj, dict):
+        return {key: sanitize_for_json(value) for key, value in obj.items()}
+    elif isinstance(obj, list):
+        return [sanitize_for_json(item) for item in obj]
+    elif isinstance(obj, (np.integer, int)):
+        return int(obj)
+    elif isinstance(obj, (np.floating, float)):
+        if math.isnan(obj) or math.isinf(obj):
+            return None  # Convert NaN/inf to null
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return sanitize_for_json(obj.tolist())
+    elif pd.isna(obj):
+        return None
+    elif hasattr(obj, 'item'):  # numpy scalars
+        return sanitize_for_json(obj.item())
+    else:
+        return obj
+
 def clean_dataset_info_for_json(dataset_info):
     """Clean dataset info to ensure JSON serialization compatibility."""
-    import math
+    if not dataset_info:
+        return None
     
     cleaned = {}
     for key, value in dataset_info.items():
-        if key == "sample_data":
+        if key == "sample_data" and isinstance(value, list):
             # Clean sample data rows
             cleaned_rows = []
             for row in value:
                 cleaned_row = {}
                 for col, val in row.items():
                     if isinstance(val, (int, float)):
-                        if math.isnan(val) or math.isinf(val):
+                        if pd.isna(val) or math.isnan(val) if isinstance(val, float) else False or math.isinf(val) if isinstance(val, float) else False:
                             cleaned_row[col] = None
                         else:
                             cleaned_row[col] = val
@@ -66,12 +86,12 @@ def clean_dataset_info_for_json(dataset_info):
                 cleaned_rows.append(cleaned_row)
             cleaned[key] = cleaned_rows
         elif isinstance(value, (int, float)):
-            if math.isnan(value) or math.isinf(value):
-                cleaned[key] = 0
+            if pd.isna(value) or (isinstance(value, float) and (math.isnan(value) or math.isinf(value))):
+                cleaned[key] = None
             else:
                 cleaned[key] = value
         else:
-            cleaned[key] = value
+            cleaned[key] = sanitize_for_json(value)
     
     return cleaned
 
@@ -102,11 +122,9 @@ async def upload_file(file: UploadFile = File(...)):
         info = pipeline.get_dataset_info(file_path)
         
         # Clean the dataset info to ensure JSON serialization
+        cleaned_info = None
         if info["status"] == "success" and info.get("info"):
-            # Ensure all numeric values are finite
             cleaned_info = clean_dataset_info_for_json(info["info"])
-        else:
-            cleaned_info = None
         
         return {
             "status": "success",
@@ -150,22 +168,41 @@ async def clean_data(
         print(f"Pipeline result: {result}")
         
         if result["status"] == "success":
+            # Remove any DataFrames or non-serializable data from result
+            # Create a clean copy without the data field
+            result_copy = {}
+            for key, value in result.items():
+                if key == "data":
+                    continue  # Skip DataFrame data
+                elif isinstance(value, (pd.DataFrame, np.ndarray)):
+                    continue  # Skip any pandas/numpy objects
+                else:
+                    result_copy[key] = sanitize_for_json(value)
+            
             return {
                 "status": "success",
                 "message": "Data cleaning completed successfully",
-                "result": result,
+                "result": result_copy,
                 "output_file": output_path,
                 "download_url": f"/download/{os.path.basename(output_path)}"
             }
         else:
             error_msg = f"Pipeline failed: {result.get('errors', ['Unknown error'])}"
             print(f"Pipeline error: {error_msg}")
-            raise HTTPException(status_code=500, detail=error_msg)
+            
+            # Sanitize error result too
+            sanitized_result = sanitize_for_json(result)
+            raise HTTPException(status_code=500, detail={
+                "message": error_msg,
+                "details": sanitized_result
+            })
             
     except json.JSONDecodeError:
         raise HTTPException(status_code=400, detail="Invalid JSON in operations parameter")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Data cleaning failed: {str(e)}")
+        error_msg = f"Data cleaning failed: {str(e)}"
+        print(f"Exception in clean_data: {error_msg}")
+        raise HTTPException(status_code=500, detail=error_msg)
 
 @app.get("/download/{filename}")
 async def download_file(filename: str):

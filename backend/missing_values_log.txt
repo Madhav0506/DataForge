@@ -941,3 +941,112 @@
 2025-08-24 19:19:15,656 - INFO - Cleaned up temporary file: temp_normalization_20250824_191915.csv
 2025-08-24 19:19:15,656 - INFO - Cleaned up temporary file: temp_typo_fix_20250824_191915.csv
 2025-08-24 19:19:15,656 - INFO - Pipeline completed successfully. Final shape: (120, 6)
+2025-08-24 19:26:07,878 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:26:07,879 - INFO - Running missing values operation...
+2025-08-24 19:26:07,893 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 19:26:07,895 - INFO - Found 39 total missing values
+2025-08-24 19:26:07,898 - INFO - After cleaning: 125 rows, 6 columns
+2025-08-24 19:26:07,898 - INFO - Missing values: 39 -> 0
+2025-08-24 19:26:07,903 - INFO - Saved intermediate result for missing_values to temp_missing_values_20250824_192607.csv
+2025-08-24 19:26:07,903 - INFO - Missing values operation completed successfully
+2025-08-24 19:26:07,903 - INFO - Running duplicates removal operation...
+2025-08-24 19:26:07,906 - INFO - Before cleaning, dataset has 125 rows
+2025-08-24 19:26:07,907 - INFO - Found 5 duplicate rows
+2025-08-24 19:26:07,908 - INFO - After cleaning, dataset has 120 rows
+2025-08-24 19:26:07,910 - INFO - Saved intermediate result for duplicates to temp_duplicates_20250824_192607.csv
+2025-08-24 19:26:07,911 - INFO - Duplicates removal operation completed successfully
+2025-08-24 19:26:07,911 - INFO - Running encoding operation...
+2025-08-24 19:26:07,912 - INFO - Before encoding, dataset has 120 rows and 6 columns
+2025-08-24 19:26:07,913 - INFO - Encoding 5 categorical columns
+2025-08-24 19:26:07,919 - INFO - After encoding, dataset has 120 rows and 6 columns
+2025-08-24 19:26:07,921 - INFO - Saved intermediate result for encoding to temp_encoding_20250824_192607.csv
+2025-08-24 19:26:07,921 - INFO - Encoding operation completed successfully
+2025-08-24 19:26:07,921 - INFO - Running typo fix operation...
+2025-08-24 19:26:07,923 - INFO - Before typo fix, dataset has 120 rows and 6 columns
+2025-08-24 19:26:07,925 - INFO - Saved intermediate result for typo_fix to temp_typo_fix_20250824_192607.csv
+2025-08-24 19:26:07,925 - INFO - Typo fix operation completed successfully
+2025-08-24 19:26:07,926 - INFO - Final data shape: (120, 6)
+2025-08-24 19:26:07,928 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 19:26:07,928 - INFO - Cleaned up temporary file: temp_duplicates_20250824_192607.csv
+2025-08-24 19:26:07,928 - INFO - Cleaned up temporary file: temp_encoding_20250824_192607.csv
+2025-08-24 19:26:07,929 - INFO - Cleaned up temporary file: temp_missing_values_20250824_192607.csv
+2025-08-24 19:26:07,929 - INFO - Cleaned up temporary file: temp_typo_fix_20250824_192607.csv
+2025-08-24 19:26:07,929 - INFO - Pipeline completed successfully. Final shape: (120, 6)
+2025-08-24 19:34:02,669 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:34:02,669 - INFO - Running missing values operation...
+2025-08-24 19:34:02,671 - INFO - Before cleaning, dataset has 125 rows and 6 columns
+2025-08-24 19:34:02,672 - INFO - Found 39 total missing values
+2025-08-24 19:34:02,673 - INFO - After cleaning: 91 rows, 6 columns
+2025-08-24 19:34:02,673 - INFO - Missing values: 39 -> 0
+2025-08-24 19:34:02,681 - INFO - Saved intermediate result for missing_values to temp_missing_values_20250824_193402.csv
+2025-08-24 19:34:02,681 - INFO - Missing values operation completed successfully
+2025-08-24 19:34:02,683 - INFO - Final data shape: (91, 6)
+2025-08-24 19:34:02,685 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 19:34:02,686 - INFO - Cleaned up temporary file: temp_missing_values_20250824_193402.csv
+2025-08-24 19:34:02,686 - INFO - Pipeline completed successfully. Final shape: (91, 6)
+2025-08-24 19:34:07,301 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:34:07,301 - INFO - Running duplicates removal operation...
+2025-08-24 19:34:07,303 - INFO - Before cleaning, dataset has 125 rows
+2025-08-24 19:34:07,304 - INFO - Found 5 duplicate rows
+2025-08-24 19:34:07,305 - INFO - After cleaning, dataset has 120 rows
+2025-08-24 19:34:07,307 - INFO - Saved intermediate result for duplicates to temp_duplicates_20250824_193407.csv
+2025-08-24 19:34:07,307 - INFO - Duplicates removal operation completed successfully
+2025-08-24 19:34:07,309 - INFO - Final data shape: (120, 6)
+2025-08-24 19:34:07,311 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 19:34:07,312 - INFO - Cleaned up temporary file: temp_duplicates_20250824_193407.csv
+2025-08-24 19:34:07,312 - INFO - Pipeline completed successfully. Final shape: (120, 6)
+2025-08-24 19:45:02,167 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:45:02,169 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:45:02,169 - INFO - Running encoding operation...
+2025-08-24 19:45:02,169 - INFO - Before encoding, dataset has 125 rows and 6 columns
+2025-08-24 19:45:02,170 - INFO - Encoding 5 categorical columns: ['Name', 'City', 'Grade', 'Gender', 'Note']
+2025-08-24 19:45:02,177 - INFO - After encoding, dataset has 125 rows and 6 columns
+2025-08-24 19:45:02,177 - INFO - Encoding operation completed successfully
+2025-08-24 19:45:02,177 - INFO - Final data shape: (125, 6)
+2025-08-24 19:45:02,180 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 19:45:02,180 - INFO - Pipeline completed successfully. Final shape: (125, 6)
+2025-08-24 19:46:21,870 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:46:21,874 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:46:21,874 - INFO - Running encoding operation...
+2025-08-24 19:46:21,875 - INFO - Before encoding, dataset has 125 rows and 6 columns
+2025-08-24 19:46:21,875 - INFO - Encoding 5 categorical columns: ['Name', 'City', 'Grade', 'Gender', 'Note']
+2025-08-24 19:46:21,878 - INFO - After encoding, dataset has 125 rows and 6 columns
+2025-08-24 19:46:21,885 - INFO - Encoding operation completed successfully
+2025-08-24 19:46:21,885 - INFO - Final data shape: (125, 6)
+2025-08-24 19:46:21,891 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 19:46:21,891 - INFO - Pipeline completed successfully. Final shape: (125, 6)
+2025-08-24 19:46:38,213 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:46:38,218 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:46:38,218 - INFO - Running duplicates removal operation...
+2025-08-24 19:46:38,218 - ERROR - Error in _handle_duplicates: Duplicate.fix_duplicate() missing 1 required positional argument: 'file_path'
+2025-08-24 19:46:38,218 - ERROR - Duplicate removal failed: Duplicate.fix_duplicate() missing 1 required positional argument: 'file_path'
+2025-08-24 19:46:43,353 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:46:43,356 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:46:43,356 - INFO - Running missing values operation...
+2025-08-24 19:46:43,356 - ERROR - Error in _handle_missing_values: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:43,356 - ERROR - Missing values operation failed: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:45,926 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:46:45,930 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:46:45,930 - INFO - Running missing values operation...
+2025-08-24 19:46:45,930 - ERROR - Error in _handle_missing_values: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:45,930 - ERROR - Missing values operation failed: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:49,149 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:46:49,154 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:46:49,154 - INFO - Running missing values operation...
+2025-08-24 19:46:49,154 - ERROR - Error in _handle_missing_values: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:49,154 - ERROR - Missing values operation failed: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:53,854 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:46:53,857 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:46:53,857 - INFO - Running missing values operation...
+2025-08-24 19:46:53,857 - ERROR - Error in _handle_missing_values: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:46:53,857 - ERROR - Missing values operation failed: MissingValues.fix_missing_values() got an unexpected keyword argument 'df'
+2025-08-24 19:47:05,757 - INFO - Starting pipeline for file: uploads\sample_dirty.csv
+2025-08-24 19:47:05,760 - INFO - Loaded initial dataset: (125, 6)
+2025-08-24 19:47:05,760 - INFO - Running encoding operation...
+2025-08-24 19:47:05,761 - INFO - Before encoding, dataset has 125 rows and 6 columns
+2025-08-24 19:47:05,761 - INFO - Encoding 5 categorical columns: ['Name', 'City', 'Grade', 'Gender', 'Note']
+2025-08-24 19:47:05,763 - INFO - After encoding, dataset has 125 rows and 6 columns
+2025-08-24 19:47:05,766 - INFO - Encoding operation completed successfully
+2025-08-24 19:47:05,766 - INFO - Final data shape: (125, 6)
+2025-08-24 19:47:05,770 - INFO - Final data saved to: uploads\sample_dirty_cleaned.csv
+2025-08-24 19:47:05,771 - INFO - Pipeline completed successfully. Final shape: (125, 6)
